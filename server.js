@@ -2316,7 +2316,7 @@ server.listen(
         );
 
         console.log(
-            "        CUBE PAINT SERVER"
+            "        CUBE COLOR.io SERVER"
         );
 
         console.log(
