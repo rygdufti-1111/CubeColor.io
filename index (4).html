@@ -1,0 +1,4957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+
+<meta name="viewport"
+      content="width=device-width,
+               initial-scale=1.0,
+               maximum-scale=1.0,
+               user-scalable=no">
+
+<title>Cube Paint</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+
+    overflow: hidden;
+
+    background: #171a1f;
+
+    font-family: Arial, sans-serif;
+
+    touch-action: none;
+}
+
+canvas {
+    display: block;
+}
+
+#gameCanvas {
+    position: fixed;
+
+    left: 0;
+    top: 0;
+
+    width: 100%;
+    height: 100%;
+}
+
+/* =====================================================
+   MENU
+===================================================== */
+
+#menu {
+
+    position: fixed;
+
+    left: 0;
+    top: 0;
+
+    width: 100%;
+    height: 100%;
+
+    z-index: 100;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    background:
+        radial-gradient(
+            circle at center,
+            #303740,
+            #101216
+        );
+}
+
+.menuBox {
+
+    width: min(90%, 430px);
+
+    padding: 32px;
+
+    border-radius: 24px;
+
+    background: rgba(18,21,26,.97);
+
+    box-shadow:
+        0 20px 70px
+        rgba(0,0,0,.6);
+
+    text-align: center;
+
+    color: white;
+}
+
+.logo {
+
+    font-size: 42px;
+
+    font-weight: 900;
+
+    letter-spacing: 3px;
+}
+
+.subtitle {
+
+    color: #aaa;
+
+    margin-top: 8px;
+
+    margin-bottom: 25px;
+}
+
+.menuButton {
+
+    width: 100%;
+
+    padding: 16px;
+
+    margin-top: 12px;
+
+    border: 0;
+
+    border-radius: 12px;
+
+    color: white;
+
+    font-size: 18px;
+
+    font-weight: bold;
+
+    background: #343a43;
+}
+
+.menuButton:active {
+
+    transform: scale(.97);
+}
+
+.onlineButton {
+
+    background: #2678ff;
+}
+
+.offlineButton {
+
+    background: #28a96b;
+}
+
+.languageBox {
+
+    margin-top: 22px;
+}
+
+.languageBox select {
+
+    width: 100%;
+
+    padding: 12px;
+
+    border-radius: 10px;
+
+    border: 1px solid #555;
+
+    background: #272c33;
+
+    color: white;
+
+    font-size: 16px;
+}
+
+/* =====================================================
+   HUD
+===================================================== */
+
+#hud {
+
+    position: fixed;
+
+    inset: 0;
+
+    z-index: 10;
+
+    display: none;
+
+    pointer-events: none;
+}
+
+#topPanel {
+
+    position: absolute;
+
+    top: 12px;
+    left: 12px;
+
+    display: flex;
+
+    gap: 8px;
+}
+
+#hpBox {
+
+    width: 210px;
+
+    padding: 8px;
+
+    border-radius: 10px;
+
+    background:
+        rgba(0,0,0,.65);
+}
+
+#hpText {
+
+    color: white;
+
+    font-size: 13px;
+
+    margin-bottom: 5px;
+}
+
+#hpBar {
+
+    width: 100%;
+
+    height: 12px;
+
+    background: #333;
+
+    border-radius: 10px;
+
+    overflow: hidden;
+}
+
+#hpFill {
+
+    width: 100%;
+
+    height: 100%;
+
+    background: #39d353;
+}
+
+#territoryBox {
+
+    padding: 11px 13px;
+
+    border-radius: 10px;
+
+    background:
+        rgba(0,0,0,.65);
+
+    color: white;
+
+    font-size: 14px;
+}
+
+#leaderboard {
+
+    position: absolute;
+
+    top: 12px;
+    right: 12px;
+
+    width: 210px;
+
+    padding: 10px;
+
+    border-radius: 12px;
+
+    background:
+        rgba(0,0,0,.65);
+
+    color: white;
+}
+
+.leaderTitle {
+
+    text-align: center;
+
+    font-weight: bold;
+
+    margin-bottom: 6px;
+}
+
+.leaderRow {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    padding: 3px 0;
+
+    font-size: 13px;
+}
+
+#minimap {
+
+    position: absolute;
+
+    top: 130px;
+    right: 12px;
+
+    width: 170px;
+    height: 170px;
+
+    border-radius: 10px;
+
+    border: 2px solid
+        rgba(255,255,255,.7);
+
+    background: #20242a;
+}
+
+/* =====================================================
+   CONTROLS
+===================================================== */
+
+#controls {
+
+    position: fixed;
+
+    inset: 0;
+
+    z-index: 20;
+
+    display: none;
+
+    pointer-events: none;
+}
+
+/* =====================================================
+   MOVEMENT JOYSTICK
+===================================================== */
+
+#joystick {
+
+    position: absolute;
+
+    left: 22px;
+    bottom: 22px;
+
+    width: 145px;
+    height: 145px;
+
+    border-radius: 50%;
+
+    border: 2px solid
+        rgba(255,255,255,.18);
+
+    background:
+        rgba(255,255,255,.08);
+
+    pointer-events: auto;
+
+    z-index: 5;
+}
+
+#joystickStick {
+
+    position: absolute;
+
+    left: 50%;
+    top: 50%;
+
+    width: 62px;
+    height: 62px;
+
+    transform:
+        translate(-50%,-50%);
+
+    border-radius: 50%;
+
+    border: 2px solid
+        rgba(255,255,255,.55);
+
+    background:
+        rgba(255,255,255,.35);
+}
+
+/* =====================================================
+   AIM JOYSTICK
+===================================================== */
+
+#aimJoystick {
+
+    position: absolute;
+
+    right: 22px;
+    bottom: 22px;
+
+    width: 145px;
+    height: 145px;
+
+    border-radius: 50%;
+
+    border: 2px solid
+        rgba(255,255,255,.18);
+
+    background:
+        rgba(255,255,255,.08);
+
+    pointer-events: auto;
+
+    z-index: 5;
+}
+
+#aimStick {
+
+    position: absolute;
+
+    left: 50%;
+    top: 50%;
+
+    width: 62px;
+    height: 62px;
+
+    transform:
+        translate(-50%,-50%);
+
+    border-radius: 50%;
+
+    border: 2px solid
+        rgba(255,255,255,.65);
+
+    background:
+        rgba(255,255,255,.35);
+}
+
+/* =====================================================
+   FIRE
+===================================================== */
+
+#fireButton {
+
+    position: absolute;
+
+    right: 185px;
+    bottom: 42px;
+
+    width: 95px;
+    height: 95px;
+
+    border-radius: 50%;
+
+    border: 3px solid
+        rgba(255,255,255,.6);
+
+    background:
+        rgba(255,60,60,.35);
+
+    color: white;
+
+    font-weight: bold;
+
+    pointer-events: auto;
+
+    z-index: 10;
+}
+
+#fireButton.active {
+
+    background:
+        rgba(255,60,60,.85);
+
+    transform: scale(.94);
+}
+
+#desktopHint {
+
+    position: absolute;
+
+    bottom: 8px;
+
+    left: 50%;
+
+    transform:
+        translateX(-50%);
+
+    color:
+        rgba(255,255,255,.5);
+
+    font-size: 12px;
+
+    white-space: nowrap;
+}
+
+/* =====================================================
+   DEATH
+===================================================== */
+
+#deathOverlay {
+
+    position: fixed;
+
+    inset: 0;
+
+    z-index: 80;
+
+    display: none;
+
+    align-items: center;
+    justify-content: center;
+
+    background:
+        rgba(0,0,0,.6);
+
+    color: white;
+
+    text-align: center;
+}
+
+.deathBox {
+
+    padding: 30px;
+
+    border-radius: 18px;
+
+    background:
+        rgba(20,20,20,.95);
+}
+
+.deathBox h2 {
+
+    font-size: 34px;
+
+    margin-bottom: 10px;
+}
+
+#respawnText {
+
+    color: #bbb;
+}
+
+/* =====================================================
+   MOBILE
+===================================================== */
+
+@media(max-width:700px) {
+
+    #leaderboard {
+
+        width: 145px;
+    }
+
+    #minimap {
+
+        width: 120px;
+        height: 120px;
+
+        top: 115px;
+    }
+
+    #hpBox {
+
+        width: 150px;
+    }
+
+    #joystick,
+    #aimJoystick {
+
+        width: 125px;
+        height: 125px;
+
+        bottom: 18px;
+    }
+
+    #joystick {
+
+        left: 18px;
+    }
+
+    #aimJoystick {
+
+        right: 18px;
+    }
+
+    #joystickStick,
+    #aimStick {
+
+        width: 54px;
+        height: 54px;
+    }
+
+    #fireButton {
+
+        width: 82px;
+        height: 82px;
+
+        right: 155px;
+
+        bottom: 38px;
+    }
+
+    #desktopHint {
+
+        display: none;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<canvas id="gameCanvas"></canvas>
+
+<!-- =====================================================
+     MENU
+===================================================== -->
+
+<div id="menu">
+
+    <div class="menuBox">
+
+        <div class="logo">
+            CUBE PAINT
+        </div>
+
+        <div
+            class="subtitle"
+            data-i18n="subtitle">
+
+            Paint the map. Defeat your enemies.
+
+        </div>
+
+        <button
+            id="onlineButton"
+            class="menuButton onlineButton"
+            data-i18n="online">
+
+            PLAY ONLINE
+
+        </button>
+
+        <button
+            id="offlineButton"
+            class="menuButton offlineButton"
+            data-i18n="offline">
+
+            PLAY OFFLINE
+
+        </button>
+
+        <div class="languageBox">
+
+            <select id="languageSelect">
+
+                <option value="en">
+                    English
+                </option>
+
+                <option value="uk">
+                    Українська
+                </option>
+
+                <option value="ru">
+                    Русский
+                </option>
+
+                <option value="es">
+                    Español
+                </option>
+
+                <option value="pt">
+                    Português
+                </option>
+
+                <option value="fr">
+                    Français
+                </option>
+
+            </select>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- =====================================================
+     HUD
+===================================================== -->
+
+<div id="hud">
+
+    <div id="topPanel">
+
+        <div id="hpBox">
+
+            <div id="hpText">
+
+                HP: 1000 / 1000
+
+            </div>
+
+            <div id="hpBar">
+
+                <div id="hpFill"></div>
+
+            </div>
+
+        </div>
+
+        <div id="territoryBox">
+
+            <span data-i18n="territory">
+                Territory
+            </span>:
+
+            <span id="territoryValue">
+                0%
+            </span>
+
+        </div>
+
+    </div>
+
+    <div id="leaderboard">
+
+        <div
+            class="leaderTitle"
+            data-i18n="leaderboard">
+
+            LEADERBOARD
+
+        </div>
+
+        <div id="leaderRows"></div>
+
+    </div>
+
+    <canvas id="minimap"></canvas>
+
+</div>
+
+<!-- =====================================================
+     CONTROLS
+===================================================== -->
+
+<div id="controls">
+
+    <!-- Movement -->
+
+    <div id="joystick">
+
+        <div id="joystickStick"></div>
+
+    </div>
+
+    <!-- Aim -->
+
+    <div id="aimJoystick">
+
+        <div id="aimStick"></div>
+
+    </div>
+
+    <!-- FIRE -->
+
+    <button
+        id="fireButton"
+        data-i18n="fire">
+
+        FIRE
+
+    </button>
+
+    <div id="desktopHint">
+
+        WASD / ARROWS — MOVE
+        &nbsp; | &nbsp;
+        RIGHT STICK — AIM + SHOOT
+        &nbsp; | &nbsp;
+        SPACE — FIRE
+
+    </div>
+
+</div>
+
+<!-- =====================================================
+     DEATH
+===================================================== -->
+
+<div id="deathOverlay">
+
+    <div class="deathBox">
+
+        <h2 data-i18n="destroyed">
+
+            DESTROYED
+
+        </h2>
+
+        <div id="respawnText">
+
+            Respawning...
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- =====================================================
+     SOCKET.IO
+===================================================== -->
+
+<script src="/socket.io/socket.io.js"></script>
+
+<script>
+
+"use strict";
+
+/* =====================================================
+   CONFIG
+===================================================== */
+
+const CONFIG = {
+
+    /* Map */
+
+    MAP_WIDTH: 3000,
+
+    MAP_HEIGHT: 3000,
+
+    CELL_SIZE: 20,
+
+    /* Players */
+
+    PLAYER_SIZE: 24,
+
+    MAX_ONLINE_PLAYERS: 15,
+
+    /* ==============================
+       HEALTH
+    ============================== */
+
+    MAX_HP: 1000,
+
+    /*
+       Скорость восстановления
+       здоровья.
+    */
+
+    HEALTH_REGEN_PER_SECOND: 20,
+
+    /*
+       Урон от нахождения
+       на чужой краске.
+    */
+
+    PAINT_DAMAGE_PER_SECOND: 12,
+
+    /* Movement */
+
+    PLAYER_SPEED: 240,
+
+    /* ==============================
+       SHOT
+    ============================== */
+
+    BULLET_SPEED: 400,
+
+    /*
+       Небольшая дальность.
+    */
+
+    BULLET_RANGE: 400,
+
+    BULLET_LIFE: 0.9,
+
+    /*
+       Очень широкая зона.
+    */
+
+    BULLET_RADIUS: 20,
+
+    /*
+       Урон от одного выстрела.
+    */
+
+    SHOT_DAMAGE: 40,
+
+    /*
+       Очень быстрая перезарядка.
+    */
+
+    SHOT_COOLDOWN: 0.15,
+
+    /*
+       Радиус покраски
+       при движении.
+    */
+
+    PAINT_RADIUS: 42,
+
+    /*
+       Боты.
+    */
+
+    BOT_COUNT: 9,
+
+    /*
+       Возрождение.
+    */
+
+    RESPAWN_TIME: 3,
+
+    /*
+       Камера.
+    */
+
+    CAMERA_SMOOTH: 0.12
+
+};
+
+/* =====================================================
+   CANVAS
+===================================================== */
+
+const canvas =
+    document.getElementById(
+        "gameCanvas"
+    );
+
+const ctx =
+    canvas.getContext("2d");
+
+const minimap =
+    document.getElementById(
+        "minimap"
+    );
+
+const miniCtx =
+    minimap.getContext("2d");
+
+function resizeCanvas() {
+
+    canvas.width =
+        window.innerWidth;
+
+    canvas.height =
+        window.innerHeight;
+
+    minimap.width =
+        minimap.clientWidth *
+        devicePixelRatio;
+
+    minimap.height =
+        minimap.clientHeight *
+        devicePixelRatio;
+
+    miniCtx.setTransform(
+        devicePixelRatio,
+        0,
+        0,
+        devicePixelRatio,
+        0,
+        0
+    );
+}
+
+window.addEventListener(
+    "resize",
+    resizeCanvas
+);
+
+resizeCanvas();
+
+/* =====================================================
+   LANGUAGE
+===================================================== */
+
+const translations = {
+
+    en: {
+
+        subtitle:
+            "Paint the map. Defeat your enemies.",
+
+        online:
+            "PLAY ONLINE",
+
+        offline:
+            "PLAY OFFLINE",
+
+        territory:
+            "Territory",
+
+        leaderboard:
+            "LEADERBOARD",
+
+        fire:
+            "FIRE",
+
+        destroyed:
+            "DESTROYED"
+
+    },
+
+    uk: {
+
+        subtitle:
+            "Зафарбовуй карту. Перемагай ворогів.",
+
+        online:
+            "ГРАТИ ОНЛАЙН",
+
+        offline:
+            "ГРАТИ ОФЛАЙН",
+
+        territory:
+            "Територія",
+
+        leaderboard:
+            "ТАБЛИЦЯ ЛІДЕРІВ",
+
+        fire:
+            "ВОГОНЬ",
+
+        destroyed:
+            "ЗНИЩЕНО"
+
+    },
+
+    ru: {
+
+        subtitle:
+            "Закрашивай карту. Побеждай врагов.",
+
+        online:
+            "ИГРАТЬ ОНЛАЙН",
+
+        offline:
+            "ИГРАТЬ ОФЛАЙН",
+
+        territory:
+            "Территория",
+
+        leaderboard:
+            "ТАБЛИЦА ЛИДЕРОВ",
+
+        fire:
+            "ОГОНЬ",
+
+        destroyed:
+            "УНИЧТОЖЕН"
+
+    },
+
+    es: {
+
+        subtitle:
+            "Pinta el mapa. Derrota a tus enemigos.",
+
+        online:
+            "JUGAR ONLINE",
+
+        offline:
+            "JUGAR OFFLINE",
+
+        territory:
+            "Territorio",
+
+        leaderboard:
+            "CLASIFICACIÓN",
+
+        fire:
+            "DISPARAR",
+
+        destroyed:
+            "DESTRUIDO"
+
+    },
+
+    pt: {
+
+        subtitle:
+            "Pinte o mapa. Derrote seus inimigos.",
+
+        online:
+            "JOGAR ONLINE",
+
+        offline:
+            "JOGAR OFFLINE",
+
+        territory:
+            "Território",
+
+        leaderboard:
+            "CLASSIFICAÇÃO",
+
+        fire:
+            "ATIRAR",
+
+        destroyed:
+            "DESTRUÍDO"
+
+    },
+
+    fr: {
+
+        subtitle:
+            "Peins la carte. Bats tes ennemis.",
+
+        online:
+            "JOUER EN LIGNE",
+
+        offline:
+            "JOUER HORS LIGNE",
+
+        territory:
+            "Territoire",
+
+        leaderboard:
+            "CLASSEMENT",
+
+        fire:
+            "TIRER",
+
+        destroyed:
+            "DÉTRUIT"
+
+    }
+
+};
+
+let currentLanguage = "en";
+
+function updateLanguage() {
+
+    const dict =
+        translations[
+            currentLanguage
+        ] ||
+        translations.en;
+
+    document
+        .querySelectorAll(
+            "[data-i18n]"
+        )
+        .forEach(
+            element => {
+
+                const key =
+                    element.dataset.i18n;
+
+                if (
+                    dict[key]
+                ) {
+
+                    element.textContent =
+                        dict[key];
+
+                }
+
+            }
+        );
+}
+
+document
+    .getElementById(
+        "languageSelect"
+    )
+    .addEventListener(
+        "change",
+        event => {
+
+            currentLanguage =
+                event.target.value;
+
+            localStorage.setItem(
+                "cubePaintLanguage",
+                currentLanguage
+            );
+
+            updateLanguage();
+
+        }
+    );
+
+const savedLanguage =
+    localStorage.getItem(
+        "cubePaintLanguage"
+    );
+
+if (
+    savedLanguage &&
+    translations[
+        savedLanguage
+    ]
+) {
+
+    currentLanguage =
+        savedLanguage;
+
+}
+
+document
+    .getElementById(
+        "languageSelect"
+    )
+    .value =
+    currentLanguage;
+
+updateLanguage();
+
+/* =====================================================
+   COLORS
+===================================================== */
+
+const PLAYER_COLORS = [
+
+    "#2d8cff",
+    "#ff3b30",
+    "#34c759",
+    "#ffcc00",
+    "#af52de",
+    "#ff9500",
+    "#00c7be",
+    "#ff2d55",
+    "#5856d6",
+    "#64d2ff",
+    "#30d158",
+    "#bf5af2",
+    "#ff9f0a",
+    "#5e5ce6",
+    "#ff375f"
+
+];
+
+/* =====================================================
+   GAME STATE
+===================================================== */
+
+let gameRunning = false;
+
+let gameMode = "offline";
+
+let player = null;
+
+let players = new Map();
+
+let bullets = [];
+
+let paintGrid = [];
+
+let socket = null;
+
+let camera = {
+
+    x: 0,
+    y: 0
+
+};
+
+let lastTime =
+    performance.now();
+
+/* =====================================================
+   MAP
+===================================================== */
+
+const COLS =
+    Math.ceil(
+        CONFIG.MAP_WIDTH /
+        CONFIG.CELL_SIZE
+    );
+
+const ROWS =
+    Math.ceil(
+        CONFIG.MAP_HEIGHT /
+        CONFIG.CELL_SIZE
+    );
+
+function createPaintGrid() {
+
+    paintGrid = [];
+
+    for (
+        let y = 0;
+        y < ROWS;
+        y++
+    ) {
+
+        const row =
+            new Array(COLS);
+
+        row.fill(null);
+
+        paintGrid.push(
+            row
+        );
+
+    }
+
+}
+
+function worldToCell(
+    x,
+    y
+) {
+
+    return {
+
+        x:
+            Math.floor(
+                x /
+                CONFIG.CELL_SIZE
+            ),
+
+        y:
+            Math.floor(
+                y /
+                CONFIG.CELL_SIZE
+            )
+
+    };
+
+}
+
+function validCell(
+    x,
+    y
+) {
+
+    return (
+
+        x >= 0 &&
+        x < COLS &&
+        y >= 0 &&
+        y < ROWS
+
+    );
+
+}
+
+/* =====================================================
+   PAINT
+===================================================== */
+
+function paintCircle(
+    x,
+    y,
+    radius,
+    playerId
+) {
+
+    const center =
+        worldToCell(
+            x,
+            y
+        );
+
+    const cells =
+        Math.ceil(
+            radius /
+            CONFIG.CELL_SIZE
+        );
+
+    for (
+        let gy =
+            center.y - cells;
+
+        gy <=
+            center.y + cells;
+
+        gy++
+    ) {
+
+        if (
+            gy < 0 ||
+            gy >= ROWS
+        )
+            continue;
+
+        for (
+            let gx =
+                center.x - cells;
+
+            gx <=
+                center.x + cells;
+
+            gx++
+        ) {
+
+            if (
+                gx < 0 ||
+                gx >= COLS
+            )
+                continue;
+
+            const cellX =
+                gx *
+                CONFIG.CELL_SIZE +
+                CONFIG.CELL_SIZE / 2;
+
+            const cellY =
+                gy *
+                CONFIG.CELL_SIZE +
+                CONFIG.CELL_SIZE / 2;
+
+            const dx =
+                cellX - x;
+
+            const dy =
+                cellY - y;
+
+            if (
+                dx * dx +
+                dy * dy <=
+                radius * radius
+            ) {
+
+                paintGrid[
+                    gy
+                ][
+                    gx
+                ] =
+                    playerId;
+
+            }
+
+        }
+
+    }
+
+}
+
+/* =====================================================
+   TERRITORY
+===================================================== */
+
+function calculateTerritory(
+    playerId
+) {
+
+    let owned = 0;
+
+    const total =
+        COLS *
+        ROWS;
+
+    for (
+        let y = 0;
+        y < ROWS;
+        y++
+    ) {
+
+        for (
+            let x = 0;
+            x < COLS;
+            x++
+        ) {
+
+            if (
+                paintGrid[y][x] ===
+                playerId
+            ) {
+
+                owned++;
+
+            }
+
+        }
+
+    }
+
+    return (
+        owned /
+        total *
+        100
+    );
+
+}
+
+/* =====================================================
+   PLAYER
+===================================================== */
+
+function createPlayer(
+    id,
+    name,
+    color,
+    x,
+    y,
+    bot = false
+) {
+
+    return {
+
+        id,
+
+        name,
+
+        color,
+
+        x,
+
+        y,
+
+        vx: 0,
+
+        vy: 0,
+
+        /*
+           Отдельное направление
+           стрельбы.
+        */
+
+        aimX: 1,
+
+        aimY: 0,
+
+        /*
+           Здоровье.
+        */
+
+        hp:
+            CONFIG.MAX_HP,
+
+        maxHp:
+            CONFIG.MAX_HP,
+
+        alive: true,
+
+        bot,
+
+        lastShot: 0,
+
+        respawnTimer: 0,
+
+        territory: 0,
+
+        aiTimer: 0,
+
+        aiAimTimer: 0,
+
+        targetId: null
+
+    };
+
+}
+
+/* =====================================================
+   OFFLINE
+===================================================== */
+
+function startOfflineGame() {
+
+    gameMode =
+        "offline";
+
+    createPaintGrid();
+
+    players.clear();
+
+    bullets = [];
+
+    player =
+        createPlayer(
+
+            "player",
+
+            "You",
+
+            PLAYER_COLORS[0],
+
+            200,
+
+            200,
+
+            false
+
+        );
+
+    players.set(
+        player.id,
+        player
+    );
+
+    paintCircle(
+        player.x,
+        player.y,
+        130,
+        player.id
+    );
+
+    for (
+        let i = 0;
+        i < CONFIG.BOT_COUNT;
+        i++
+    ) {
+
+        const angle =
+            Math.PI *
+            2 *
+            i /
+            CONFIG.BOT_COUNT;
+
+        const radius =
+            500;
+
+        const botX =
+            CONFIG.MAP_WIDTH /
+            2 +
+            Math.cos(angle) *
+            radius;
+
+        const botY =
+            CONFIG.MAP_HEIGHT /
+            2 +
+            Math.sin(angle) *
+            radius;
+
+        const bot =
+            createPlayer(
+
+                "bot_" + i,
+
+                "Bot " +
+                (i + 1),
+
+                PLAYER_COLORS[
+                    i + 1
+                ],
+
+                botX,
+
+                botY,
+
+                true
+
+            );
+
+        players.set(
+            bot.id,
+            bot
+        );
+
+        paintCircle(
+            bot.x,
+            bot.y,
+            110,
+            bot.id
+        );
+
+    }
+
+    startGameUI();
+
+}
+
+/* =====================================================
+   ONLINE
+===================================================== */
+
+function startOnlineGame() {
+
+    gameMode =
+        "online";
+
+    createPaintGrid();
+
+    players.clear();
+
+    bullets = [];
+
+    if (
+        typeof io ===
+        "undefined"
+    ) {
+
+        alert(
+            "Online server is not running. Use Offline mode."
+        );
+
+        return;
+
+    }
+
+    try {
+
+        socket =
+            io();
+
+    }
+    catch(error) {
+
+        console.error(
+            error
+        );
+
+        alert(
+            "Could not connect to server."
+        );
+
+        return;
+
+    }
+
+    socket.on(
+        "connect",
+        () => {
+
+            socket.emit(
+                "joinGame",
+                {
+
+                    name:
+                        "Player",
+
+                    color:
+                        PLAYER_COLORS[0]
+
+                }
+            );
+
+        }
+    );
+
+    socket.on(
+        "gameState",
+        state => {
+
+            if (!state)
+                return;
+
+            if (
+                state.players
+            ) {
+
+                for (
+                    const data
+                    of state.players
+                ) {
+
+                    let existing =
+                        players.get(
+                            data.id
+                        );
+
+                    if (!existing) {
+
+                        existing =
+                            createPlayer(
+
+                                data.id,
+
+                                data.name ||
+                                "Player",
+
+                                data.color ||
+                                "#fff",
+
+                                data.x ||
+                                0,
+
+                                data.y ||
+                                0
+
+                            );
+
+                        players.set(
+                            data.id,
+                            existing
+                        );
+
+                    }
+
+                    Object.assign(
+                        existing,
+                        data
+                    );
+
+                }
+
+            }
+
+            if (
+                state.paintGrid
+            ) {
+
+                paintGrid =
+                    state.paintGrid;
+
+            }
+
+            if (
+                state.bullets
+            ) {
+
+                bullets =
+                    state.bullets;
+
+            }
+
+            player =
+                players.get(
+                    socket.id
+                ) ||
+                player;
+
+        }
+    );
+
+    socket.on(
+        "playerJoined",
+        data => {
+
+            if (!data)
+                return;
+
+            const p =
+                createPlayer(
+
+                    data.id,
+
+                    data.name ||
+                    "Player",
+
+                    data.color ||
+                    "#fff",
+
+                    data.x ||
+                    0,
+
+                    data.y ||
+                    0
+
+                );
+
+            players.set(
+                data.id,
+                p
+            );
+
+        }
+    );
+
+    socket.on(
+        "playerLeft",
+        id => {
+
+            players.delete(
+                id
+            );
+
+        }
+    );
+
+    socket.on(
+        "paintUpdate",
+        data => {
+
+            if (!data)
+                return;
+
+            paintCircle(
+
+                data.x,
+
+                data.y,
+
+                data.radius ||
+                CONFIG.PAINT_RADIUS,
+
+                data.playerId
+
+            );
+
+        }
+    );
+
+    socket.on(
+        "bulletCreated",
+        bullet => {
+
+            if (bullet) {
+
+                bullets.push(
+                    bullet
+                );
+
+            }
+
+        }
+    );
+
+    socket.on(
+        "playerDied",
+        data => {
+
+            const p =
+                players.get(
+                    data?.id
+                );
+
+            if (p) {
+
+                p.alive =
+                    false;
+
+                p.hp = 0;
+
+            }
+
+        }
+    );
+
+    socket.on(
+        "playerRespawn",
+        data => {
+
+            const p =
+                players.get(
+                    data?.id
+                );
+
+            if (p) {
+
+                Object.assign(
+                    p,
+                    data
+                );
+
+                p.alive =
+                    true;
+
+            }
+
+        }
+    );
+
+    socket.on(
+        "disconnect",
+        () => {
+
+            console.log(
+                "Disconnected"
+            );
+
+        }
+    );
+
+    startGameUI();
+
+}
+
+/* =====================================================
+   GAME UI
+===================================================== */
+
+function startGameUI() {
+
+    gameRunning =
+        true;
+
+    document
+        .getElementById(
+            "menu"
+        )
+        .style.display =
+        "none";
+
+    document
+        .getElementById(
+            "hud"
+        )
+        .style.display =
+        "block";
+
+    document
+        .getElementById(
+            "controls"
+        )
+        .style.display =
+        "block";
+
+    if (player) {
+
+        camera.x =
+            player.x;
+
+        camera.y =
+            player.y;
+
+    }
+
+}
+
+function stopGame() {
+
+    gameRunning =
+        false;
+
+    document
+        .getElementById(
+            "menu"
+        )
+        .style.display =
+        "flex";
+
+    document
+        .getElementById(
+            "hud"
+        )
+        .style.display =
+        "none";
+
+    document
+        .getElementById(
+            "controls"
+        )
+        .style.display =
+        "none";
+
+    document
+        .getElementById(
+            "deathOverlay"
+        )
+        .style.display =
+        "none";
+
+    if (socket) {
+
+        socket.disconnect();
+
+        socket = null;
+
+    }
+
+}
+
+/* =====================================================
+   MENU
+===================================================== */
+
+document
+    .getElementById(
+        "offlineButton"
+    )
+    .addEventListener(
+        "click",
+        startOfflineGame
+    );
+
+document
+    .getElementById(
+        "onlineButton"
+    )
+    .addEventListener(
+        "click",
+        startOnlineGame
+    );
+
+/* =====================================================
+   KEYBOARD
+===================================================== */
+
+const keys = {};
+
+let fireHeld = false;
+
+window.addEventListener(
+    "keydown",
+    event => {
+
+        keys[
+            event.key.toLowerCase()
+        ] = true;
+
+        if (
+            event.code ===
+            "Space"
+        ) {
+
+            fireHeld =
+                true;
+
+            event.preventDefault();
+
+        }
+
+    }
+);
+
+window.addEventListener(
+    "keyup",
+    event => {
+
+        keys[
+            event.key.toLowerCase()
+        ] = false;
+
+        if (
+            event.code ===
+            "Space"
+        ) {
+
+            fireHeld =
+                false;
+
+        }
+
+    }
+);
+
+/* =====================================================
+   MOVEMENT JOYSTICK
+===================================================== */
+
+const joystick =
+    document.getElementById(
+        "joystick"
+    );
+
+const joystickStick =
+    document.getElementById(
+        "joystickStick"
+    );
+
+let joystickActive =
+    false;
+
+let joystickPointerId =
+    null;
+
+let joystickX = 0;
+
+let joystickY = 0;
+
+function updateJoystick(
+    clientX,
+    clientY
+) {
+
+    const rect =
+        joystick.getBoundingClientRect();
+
+    const centerX =
+        rect.left +
+        rect.width /
+        2;
+
+    const centerY =
+        rect.top +
+        rect.height /
+        2;
+
+    let dx =
+        clientX -
+        centerX;
+
+    let dy =
+        clientY -
+        centerY;
+
+    const max =
+        rect.width /
+        2 -
+        32;
+
+    const length =
+        Math.sqrt(
+            dx * dx +
+            dy * dy
+        );
+
+    if (
+        length > max
+    ) {
+
+        dx =
+            dx /
+            length *
+            max;
+
+        dy =
+            dy /
+            length *
+            max;
+
+    }
+
+    joystickX =
+        dx / max;
+
+    joystickY =
+        dy / max;
+
+    joystickStick.style.left =
+        `calc(50% + ${dx}px)`;
+
+    joystickStick.style.top =
+        `calc(50% + ${dy}px)`;
+
+}
+
+function resetJoystick() {
+
+    joystickActive =
+        false;
+
+    joystickPointerId =
+        null;
+
+    joystickX = 0;
+
+    joystickY = 0;
+
+    joystickStick.style.left =
+        "50%";
+
+    joystickStick.style.top =
+        "50%";
+
+}
+
+joystick.addEventListener(
+    "pointerdown",
+    event => {
+
+        joystickActive =
+            true;
+
+        joystickPointerId =
+            event.pointerId;
+
+        joystick.setPointerCapture(
+            event.pointerId
+        );
+
+        updateJoystick(
+            event.clientX,
+            event.clientY
+        );
+
+    }
+);
+
+joystick.addEventListener(
+    "pointermove",
+    event => {
+
+        if (
+            !joystickActive ||
+            event.pointerId !==
+            joystickPointerId
+        )
+            return;
+
+        updateJoystick(
+            event.clientX,
+            event.clientY
+        );
+
+    }
+);
+
+joystick.addEventListener(
+    "pointerup",
+    resetJoystick
+);
+
+joystick.addEventListener(
+    "pointercancel",
+    resetJoystick
+);
+
+/* =====================================================
+   AIM JOYSTICK
+===================================================== */
+
+const aimJoystick =
+    document.getElementById(
+        "aimJoystick"
+    );
+
+const aimStick =
+    document.getElementById(
+        "aimStick"
+    );
+
+let aimJoystickActive =
+    false;
+
+let aimPointerId =
+    null;
+
+let aimJoystickX = 1;
+
+let aimJoystickY = 0;
+
+/*
+   Если true —
+   удержание прицела
+   вызывает автоматическую
+   стрельбу.
+*/
+
+let aimShooting =
+    false;
+
+function updateAimJoystick(
+    clientX,
+    clientY
+) {
+
+    const rect =
+        aimJoystick.getBoundingClientRect();
+
+    const centerX =
+        rect.left +
+        rect.width /
+        2;
+
+    const centerY =
+        rect.top +
+        rect.height /
+        2;
+
+    let dx =
+        clientX -
+        centerX;
+
+    let dy =
+        clientY -
+        centerY;
+
+    const max =
+        rect.width /
+        2 -
+        32;
+
+    const length =
+        Math.sqrt(
+            dx * dx +
+            dy * dy
+        );
+
+    if (
+        length > max
+    ) {
+
+        dx =
+            dx /
+            length *
+            max;
+
+        dy =
+            dy /
+            length *
+            max;
+
+    }
+
+    if (
+        length > 8
+    ) {
+
+        aimJoystickX =
+            dx / length;
+
+        aimJoystickY =
+            dy / length;
+
+        if (player) {
+
+            player.aimX =
+                aimJoystickX;
+
+            player.aimY =
+                aimJoystickY;
+
+        }
+
+    }
+
+    aimStick.style.left =
+        `calc(50% + ${dx}px)`;
+
+    aimStick.style.top =
+        `calc(50% + ${dy}px)`;
+
+}
+
+function resetAimJoystick() {
+
+    aimJoystickActive =
+        false;
+
+    aimPointerId =
+        null;
+
+    aimShooting =
+        false;
+
+    aimStick.style.left =
+        "50%";
+
+    aimStick.style.top =
+        "50%";
+
+}
+
+aimJoystick.addEventListener(
+    "pointerdown",
+    event => {
+
+        aimJoystickActive =
+            true;
+
+        aimShooting =
+            true;
+
+        aimPointerId =
+            event.pointerId;
+
+        aimJoystick.setPointerCapture(
+            event.pointerId
+        );
+
+        updateAimJoystick(
+            event.clientX,
+            event.clientY
+        );
+
+        /*
+           Первый выстрел
+           происходит сразу.
+        */
+
+        if (player) {
+
+            shoot(player);
+
+        }
+
+        event.preventDefault();
+
+    }
+);
+
+aimJoystick.addEventListener(
+    "pointermove",
+    event => {
+
+        if (
+            !aimJoystickActive ||
+            event.pointerId !==
+            aimPointerId
+        )
+            return;
+
+        updateAimJoystick(
+            event.clientX,
+            event.clientY
+        );
+
+        event.preventDefault();
+
+    }
+);
+
+aimJoystick.addEventListener(
+    "pointerup",
+    resetAimJoystick
+);
+
+aimJoystick.addEventListener(
+    "pointercancel",
+    resetAimJoystick
+);
+
+/* =====================================================
+   FIRE BUTTON
+===================================================== */
+
+const fireButton =
+    document.getElementById(
+        "fireButton"
+    );
+
+fireButton.addEventListener(
+    "pointerdown",
+    event => {
+
+        fireHeld =
+            true;
+
+        fireButton.classList.add(
+            "active"
+        );
+
+        event.preventDefault();
+
+    }
+);
+
+fireButton.addEventListener(
+    "pointerup",
+    () => {
+
+        fireHeld =
+            false;
+
+        fireButton.classList.remove(
+            "active"
+        );
+
+    }
+);
+
+fireButton.addEventListener(
+    "pointercancel",
+    () => {
+
+        fireHeld =
+            false;
+
+        fireButton.classList.remove(
+            "active"
+        );
+
+    }
+);
+
+/* =====================================================
+   MOVEMENT INPUT
+===================================================== */
+
+function getMovementInput() {
+
+    let x =
+        joystickX;
+
+    let y =
+        joystickY;
+
+    if (
+        keys["w"] ||
+        keys["arrowup"]
+    ) {
+
+        y -= 1;
+
+    }
+
+    if (
+        keys["s"] ||
+        keys["arrowdown"]
+    ) {
+
+        y += 1;
+
+    }
+
+    if (
+        keys["a"] ||
+        keys["arrowleft"]
+    ) {
+
+        x -= 1;
+
+    }
+
+    if (
+        keys["d"] ||
+        keys["arrowright"]
+    ) {
+
+        x += 1;
+
+    }
+
+    const length =
+        Math.sqrt(
+            x * x +
+            y * y
+        );
+
+    if (
+        length > 1
+    ) {
+
+        x /=
+            length;
+
+        y /=
+            length;
+
+    }
+
+    return {
+
+        x,
+        y
+
+    };
+
+}
+
+/* =====================================================
+   CLAMP
+===================================================== */
+
+function clampPlayer(p) {
+
+    const half =
+        CONFIG.PLAYER_SIZE /
+        2;
+
+    p.x =
+        Math.max(
+            half,
+            Math.min(
+                CONFIG.MAP_WIDTH -
+                half,
+                p.x
+            )
+        );
+
+    p.y =
+        Math.max(
+            half,
+            Math.min(
+                CONFIG.MAP_HEIGHT -
+                half,
+                p.y
+            )
+        );
+
+}
+
+/* =====================================================
+   PLAYER UPDATE
+===================================================== */
+
+function updatePlayer(dt) {
+
+    if (!player)
+        return;
+
+    if (!player.alive)
+        return;
+
+    const input =
+        getMovementInput();
+
+    player.vx =
+        input.x *
+        CONFIG.PLAYER_SPEED;
+
+    player.vy =
+        input.y *
+        CONFIG.PLAYER_SPEED;
+
+    player.x +=
+        player.vx *
+        dt;
+
+    player.y +=
+        player.vy *
+        dt;
+
+    clampPlayer(
+        player
+    );
+
+    /*
+       Движение закрашивает
+       небольшую область.
+    */
+
+    if (
+        Math.abs(input.x) > .01 ||
+        Math.abs(input.y) > .01
+    ) {
+
+        paintCircle(
+
+            player.x,
+
+            player.y,
+
+            CONFIG.PAINT_RADIUS *
+            .35,
+
+            player.id
+
+        );
+
+    }
+
+    /*
+       Проверяем чужую краску.
+    */
+
+    const cell =
+        worldToCell(
+            player.x,
+            player.y
+        );
+
+    let onEnemyPaint =
+        false;
+
+    if (
+        validCell(
+            cell.x,
+            cell.y
+        )
+    ) {
+
+        const owner =
+            paintGrid[
+                cell.y
+            ][
+                cell.x
+            ];
+
+        if (
+            owner &&
+            owner !==
+            player.id
+        ) {
+
+            onEnemyPaint =
+                true;
+
+            player.hp -=
+
+                CONFIG.PAINT_DAMAGE_PER_SECOND *
+                dt;
+
+        }
+
+    }
+
+    /*
+       Регенерация.
+    */
+
+    if (
+        !onEnemyPaint &&
+        player.hp <
+        player.maxHp
+    ) {
+
+        player.hp +=
+
+            CONFIG.HEALTH_REGEN_PER_SECOND *
+            dt;
+
+        player.hp =
+            Math.min(
+                player.maxHp,
+                player.hp
+            );
+
+    }
+
+    if (
+        player.hp <= 0
+    ) {
+
+        player.hp = 0;
+
+        killPlayer(
+            player
+        );
+
+    }
+
+    /*
+       Отправляем серверу
+       движение и прицел.
+    */
+
+    if (
+        gameMode ===
+        "online" &&
+        socket &&
+        socket.connected
+    ) {
+
+        socket.emit(
+            "playerInput",
+            {
+
+                dx:
+                    input.x,
+
+                dy:
+                    input.y,
+
+                aimX:
+                    player.aimX,
+
+                aimY:
+                    player.aimY,
+
+                shooting:
+                    fireHeld ||
+                    aimShooting
+
+            }
+        );
+
+    }
+
+}
+
+/* =====================================================
+   SHOOT
+===================================================== */
+
+function shoot(p) {
+
+    if (
+        !p ||
+        !p.alive
+    )
+        return;
+
+    const now =
+        performance.now() /
+        1000;
+
+    /*
+       Очень быстрая перезарядка.
+    */
+
+    if (
+        now -
+        p.lastShot <
+        CONFIG.SHOT_COOLDOWN
+    )
+        return;
+
+    p.lastShot =
+        now;
+
+    /*
+       ONLINE
+    */
+
+    if (
+        gameMode ===
+        "online" &&
+        socket &&
+        socket.connected
+    ) {
+
+        socket.emit(
+            "shoot",
+            {
+
+                aimX:
+                    p.aimX,
+
+                aimY:
+                    p.aimY
+
+            }
+        );
+
+        return;
+
+    }
+
+    /*
+       OFFLINE
+    */
+
+    const bullet = {
+
+        id:
+            "bullet_" +
+            Math.random()
+                .toString(36)
+                .slice(2),
+
+        ownerId:
+            p.id,
+
+        x:
+            p.x +
+            p.aimX *
+            (
+                CONFIG.PLAYER_SIZE +
+                8
+            ),
+
+        y:
+            p.y +
+            p.aimY *
+            (
+                CONFIG.PLAYER_SIZE +
+                8
+            ),
+
+        vx:
+            p.aimX *
+            CONFIG.BULLET_SPEED,
+
+        vy:
+            p.aimY *
+            CONFIG.BULLET_SPEED,
+
+        life:
+            CONFIG.BULLET_LIFE,
+
+        distance: 0,
+
+        radius:
+            CONFIG.BULLET_RADIUS,
+
+        color:
+            p.color
+
+    };
+
+    bullets.push(
+        bullet
+    );
+
+}
+
+/* =====================================================
+   SHOOTING UPDATE
+===================================================== */
+
+function updateShooting() {
+
+    if (!player)
+        return;
+
+    /*
+       Можно стрелять:
+
+       1. удерживая FIRE
+       2. удерживая AIM
+    */
+
+    if (
+        fireHeld ||
+        aimShooting
+    ) {
+
+        shoot(
+            player
+        );
+
+    }
+
+}
+
+/* =====================================================
+   BULLETS UPDATE
+===================================================== */
+
+function updateBullets(dt) {
+
+    for (
+        let i =
+            bullets.length - 1;
+
+        i >= 0;
+
+        i--
+    ) {
+
+        const b =
+            bullets[i];
+
+        const oldX =
+            b.x;
+
+        const oldY =
+            b.y;
+
+        b.x +=
+            b.vx *
+            dt;
+
+        b.y +=
+            b.vy *
+            dt;
+
+        const dx =
+            b.x -
+            oldX;
+
+        const dy =
+            b.y -
+            oldY;
+
+        b.distance +=
+            Math.sqrt(
+                dx * dx +
+                dy * dy
+            );
+
+        b.life -=
+            dt;
+
+        /*
+           Широкая зона
+           покраски.
+        */
+
+        paintCircle(
+
+            b.x,
+
+            b.y,
+
+            b.radius,
+
+            b.ownerId
+
+        );
+
+        /*
+           Попадание.
+        */
+
+        for (
+            const target
+            of players.values()
+        ) {
+
+            if (
+                !target.alive ||
+                target.id ===
+                b.ownerId
+            )
+                continue;
+
+            const dx =
+                target.x -
+                b.x;
+
+            const dy =
+                target.y -
+                b.y;
+
+            const distance =
+                Math.sqrt(
+                    dx * dx +
+                    dy * dy
+                );
+
+            if (
+                distance <
+                CONFIG.PLAYER_SIZE /
+                2 +
+                b.radius
+            ) {
+
+                damagePlayer(
+
+                    target,
+
+                    CONFIG.SHOT_DAMAGE,
+
+                    b.ownerId
+
+                );
+
+                b.life = 0;
+
+                break;
+
+            }
+
+        }
+
+        /*
+           Дальность.
+        */
+
+        if (
+            b.distance >=
+            CONFIG.BULLET_RANGE
+        ) {
+
+            b.life = 0;
+
+        }
+
+        if (
+            b.life <= 0 ||
+            b.x < 0 ||
+            b.y < 0 ||
+            b.x >
+                CONFIG.MAP_WIDTH ||
+            b.y >
+                CONFIG.MAP_HEIGHT
+        ) {
+
+            bullets.splice(
+                i,
+                1
+            );
+
+        }
+
+    }
+
+}
+
+/* =====================================================
+   DAMAGE
+===================================================== */
+
+function damagePlayer(
+    target,
+    damage,
+    attackerId
+) {
+
+    if (
+        !target.alive
+    )
+        return;
+
+    target.hp -=
+        damage;
+
+    if (
+        target.hp <= 0
+    ) {
+
+        target.hp = 0;
+
+        killPlayer(
+
+            target,
+
+            attackerId
+
+        );
+
+    }
+
+}
+
+/* =====================================================
+   DEATH
+===================================================== */
+
+function killPlayer(
+    target,
+    attackerId = null
+) {
+
+    if (
+        !target.alive
+    )
+        return;
+
+    target.alive =
+        false;
+
+    target.hp = 0;
+
+    target.respawnTimer =
+        CONFIG.RESPAWN_TIME;
+
+    if (
+        target.id ===
+        player?.id
+    ) {
+
+        document
+            .getElementById(
+                "deathOverlay"
+            )
+            .style.display =
+            "flex";
+
+    }
+
+    if (
+        gameMode ===
+        "online" &&
+        socket &&
+        socket.connected
+    ) {
+
+        socket.emit(
+            "playerDied",
+            {
+
+                targetId:
+                    target.id,
+
+                attackerId:
+                    attackerId
+
+            }
+        );
+
+    }
+
+}
+
+/* =====================================================
+   RESPAWN
+===================================================== */
+
+function updateRespawns(
+    dt
+) {
+
+    for (
+        const p
+        of players.values()
+    ) {
+
+        if (
+            p.alive
+        )
+            continue;
+
+        p.respawnTimer -=
+            dt;
+
+        if (
+            p.id ===
+            player?.id
+        ) {
+
+            const seconds =
+                Math.max(
+
+                    0,
+
+                    Math.ceil(
+                        p.respawnTimer
+                    )
+
+                );
+
+            document
+                .getElementById(
+                    "respawnText"
+                )
+                .textContent =
+                "Respawning in " +
+                seconds +
+                "...";
+
+        }
+
+        if (
+            p.respawnTimer <= 0
+        ) {
+
+            respawnPlayer(
+                p
+            );
+
+        }
+
+    }
+
+}
+
+function respawnPlayer(
+    p
+) {
+
+    p.x =
+        100 +
+        Math.random() *
+        (
+            CONFIG.MAP_WIDTH -
+            200
+        );
+
+    p.y =
+        100 +
+        Math.random() *
+        (
+            CONFIG.MAP_HEIGHT -
+            200
+        );
+
+    p.hp =
+        CONFIG.MAX_HP;
+
+    p.alive =
+        true;
+
+    p.respawnTimer =
+        0;
+
+    paintCircle(
+
+        p.x,
+
+        p.y,
+
+        100,
+
+        p.id
+
+    );
+
+    if (
+        p.id ===
+        player?.id
+    ) {
+
+        document
+            .getElementById(
+                "deathOverlay"
+            )
+            .style.display =
+            "none";
+
+    }
+
+    if (
+        gameMode ===
+        "online" &&
+        socket &&
+        socket.connected
+    ) {
+
+        socket.emit(
+            "respawn"
+        );
+
+    }
+
+}
+
+/* =====================================================
+   BOTS
+===================================================== */
+
+function updateBots(
+    dt
+) {
+
+    if (
+        gameMode !==
+        "offline"
+    )
+        return;
+
+    for (
+        const bot
+        of players.values()
+    ) {
+
+        if (!bot.bot)
+            continue;
+
+        if (!bot.alive)
+            continue;
+
+        bot.aiTimer -=
+            dt;
+
+        if (
+            bot.aiTimer <= 0
+        ) {
+
+            bot.aiTimer =
+                1 +
+                Math.random() *
+                2;
+
+            if (
+                player &&
+                player.alive
+            ) {
+
+                const dx =
+                    player.x -
+                    bot.x;
+
+                const dy =
+                    player.y -
+                    bot.y;
+
+                const distance =
+                    Math.sqrt(
+                        dx * dx +
+                        dy * dy
+                    );
+
+                if (
+                    distance <
+                    550 &&
+                    Math.random() <
+                    .7
+                ) {
+
+                    bot.targetId =
+                        player.id;
+
+                }
+                else {
+
+                    bot.targetId =
+                        null;
+
+                }
+
+            }
+
+        }
+
+        let moveX = 0;
+
+        let moveY = 0;
+
+        if (
+            bot.targetId &&
+            players.has(
+                bot.targetId
+            )
+        ) {
+
+            const target =
+                players.get(
+                    bot.targetId
+                );
+
+            const dx =
+                target.x -
+                bot.x;
+
+            const dy =
+                target.y -
+                bot.y;
+
+            const distance =
+                Math.sqrt(
+                    dx * dx +
+                    dy * dy
+                );
+
+            if (
+                distance > 1
+            ) {
+
+                moveX =
+                    dx /
+                    distance;
+
+                moveY =
+                    dy /
+                    distance;
+
+                bot.aimX =
+                    moveX;
+
+                bot.aimY =
+                    moveY;
+
+            }
+
+        }
+        else {
+
+            bot.aiAimTimer -=
+                dt;
+
+            if (
+                bot.aiAimTimer <= 0
+            ) {
+
+                bot.aiAimTimer =
+                    1 +
+                    Math.random() *
+                    3;
+
+                const angle =
+                    Math.random() *
+                    Math.PI *
+                    2;
+
+                moveX =
+                    Math.cos(
+                        angle
+                    );
+
+                moveY =
+                    Math.sin(
+                        angle
+                    );
+
+                bot.aimX =
+                    moveX;
+
+                bot.aimY =
+                    moveY;
+
+            }
+
+        }
+
+        bot.x +=
+
+            moveX *
+            CONFIG.PLAYER_SPEED *
+            .0 *
+            dt;
+
+        bot.y +=
+
+            moveY *
+            CONFIG.PLAYER_SPEED *
+            .0 *
+            dt;
+
+        clampPlayer(
+            bot
+        );
+
+        if (
+            Math.abs(moveX) >
+                .01 ||
+            Math.abs(moveY) >
+                .01
+        ) {
+
+            paintCircle(
+
+                bot.x,
+
+                bot.y,
+
+                CONFIG.PAINT_RADIUS *
+                .35,
+
+                bot.id
+
+            );
+
+        }
+
+        /*
+           Бот автоматически
+           стреляет.
+        */
+
+      let nearestEnemy = null;
+let nearestDistance = Infinity;
+
+for (const other of players.values()) {
+
+    if (
+        other.id === bot.id ||
+        !other.alive
+    ) {
+        continue;
+    }
+
+    const dx =
+        other.x - bot.x;
+
+    const dy =
+        other.y - bot.y;
+
+    const distance =
+        Math.sqrt(
+            dx * dx +
+            dy * dy
+        );
+
+    if (
+        distance < nearestDistance
+    ) {
+
+        nearestDistance =
+            distance;
+
+        nearestEnemy =
+            other;
+
+    }
+
+}
+
+if (
+    nearestEnemy &&
+    nearestDistance < 500
+) {
+
+    const dx =
+        nearestEnemy.x -
+        bot.x;
+
+    const dy =
+        nearestEnemy.y -
+        bot.y;
+
+    const distance =
+        Math.sqrt(
+            dx * dx +
+            dy * dy
+        );
+
+    bot.aimX =
+        dx / distance;
+
+    bot.aimY =
+        dy / distance;
+
+    shoot(bot);
+
+}
+        /*
+           Чужая краска.
+        */
+
+        const cell =
+            worldToCell(
+                bot.x,
+                bot.y
+            );
+
+        let onEnemyPaint =
+            false;
+
+        if (
+            validCell(
+                cell.x,
+                cell.y
+            )
+        ) {
+
+            const owner =
+                paintGrid[
+                    cell.y
+                ][
+                    cell.x
+                ];
+
+            if (
+                owner &&
+                owner !==
+                bot.id
+            ) {
+
+                onEnemyPaint =
+                    true;
+
+                bot.hp -=
+
+                    CONFIG.PAINT_DAMAGE_PER_SECOND *
+                    dt;
+
+            }
+
+        }
+
+        /*
+           Реген.
+        */
+
+        if (
+            !onEnemyPaint &&
+            bot.hp <
+            bot.maxHp
+        ) {
+
+            bot.hp +=
+
+                CONFIG.HEALTH_REGEN_PER_SECOND *
+                dt;
+
+            bot.hp =
+                Math.min(
+
+                    bot.maxHp,
+
+                    bot.hp
+
+                );
+
+        }
+
+        if (
+            bot.hp <= 0
+        ) {
+
+            bot.hp = 0;
+
+            killPlayer(
+                bot
+            );
+
+        }
+
+    }
+
+}
+
+/* =====================================================
+   CAMERA
+===================================================== */
+
+function updateCamera() {
+
+    if (!player)
+        return;
+
+    camera.x +=
+
+        (
+            player.x -
+            camera.x
+        ) *
+        CONFIG.CAMERA_SMOOTH;
+
+    camera.y +=
+
+        (
+            player.y -
+            camera.y
+        ) *
+        CONFIG.CAMERA_SMOOTH;
+
+    const halfW =
+        canvas.width /
+        2;
+
+    const halfH =
+        canvas.height /
+        2;
+
+    camera.x =
+        Math.max(
+
+            halfW,
+
+            Math.min(
+
+                CONFIG.MAP_WIDTH -
+                halfW,
+
+                camera.x
+
+            )
+
+        );
+
+    camera.y =
+        Math.max(
+
+            halfH,
+
+            Math.min(
+
+                CONFIG.MAP_HEIGHT -
+                halfH,
+
+                camera.y
+
+            )
+
+        );
+
+}
+
+/* =====================================================
+   WORLD TO SCREEN
+===================================================== */
+
+function worldToScreen(
+    x,
+    y
+) {
+
+    return {
+
+        x:
+            x -
+            camera.x +
+            canvas.width /
+            2,
+
+        y:
+            y -
+            camera.y +
+            canvas.height /
+            2
+
+    };
+
+}
+
+/* =====================================================
+   DRAW MAP
+===================================================== */
+
+function drawMap() {
+
+    ctx.fillStyle =
+        "#252a30";
+
+    ctx.fillRect(
+
+        0,
+
+        0,
+
+        canvas.width,
+
+        canvas.height
+
+    );
+
+    const startX =
+        Math.max(
+
+            0,
+
+            Math.floor(
+
+                (
+                    camera.x -
+                    canvas.width /
+                    2
+                ) /
+                CONFIG.CELL_SIZE
+
+            )
+
+        );
+
+    const endX =
+        Math.min(
+
+            COLS,
+
+            Math.ceil(
+
+                (
+                    camera.x +
+                    canvas.width /
+                    2
+                ) /
+                CONFIG.CELL_SIZE
+
+            )
+
+        );
+
+    const startY =
+        Math.max(
+
+            0,
+
+            Math.floor(
+
+                (
+                    camera.y -
+                    canvas.height /
+                    2
+                ) /
+                CONFIG.CELL_SIZE
+
+            )
+
+        );
+
+    const endY =
+        Math.min(
+
+            ROWS,
+
+            Math.ceil(
+
+                (
+                    camera.y +
+                    canvas.height /
+                    2
+                ) /
+                CONFIG.CELL_SIZE
+
+            )
+
+        );
+
+    for (
+        let gy =
+            startY;
+
+        gy <
+            endY;
+
+        gy++
+    ) {
+
+        for (
+            let gx =
+                startX;
+
+            gx <
+                endX;
+
+            gx++
+        ) {
+
+            const owner =
+                paintGrid[
+                    gy
+                ]?.[
+                    gx
+                ];
+
+            const sx =
+                gx *
+                CONFIG.CELL_SIZE -
+                camera.x +
+                canvas.width /
+                2;
+
+            const sy =
+                gy *
+                CONFIG.CELL_SIZE -
+                camera.y +
+                canvas.height /
+                2;
+
+            if (owner) {
+
+                const ownerPlayer =
+                    players.get(
+                        owner
+                    );
+
+                ctx.fillStyle =
+                    ownerPlayer
+                        ? ownerPlayer.color
+                        : "#777";
+
+                ctx.globalAlpha =
+                    .36;
+
+                ctx.fillRect(
+
+                    sx,
+
+                    sy,
+
+                    CONFIG.CELL_SIZE +
+                    1,
+
+                    CONFIG.CELL_SIZE +
+                    1
+
+                );
+
+                ctx.globalAlpha =
+                    1;
+
+            }
+            else {
+
+                ctx.fillStyle =
+                    "#252a30";
+
+                ctx.fillRect(
+
+                    sx,
+
+                    sy,
+
+                    CONFIG.CELL_SIZE,
+
+                    CONFIG.CELL_SIZE
+
+                );
+
+            }
+
+        }
+
+    }
+
+    /*
+       Граница.
+    */
+
+    ctx.strokeStyle =
+        "rgba(255,255,255,.3)";
+
+    ctx.lineWidth = 4;
+
+    ctx.strokeRect(
+
+        -camera.x +
+        canvas.width /
+        2,
+
+        -camera.y +
+        canvas.height /
+        2,
+
+        CONFIG.MAP_WIDTH,
+
+        CONFIG.MAP_HEIGHT
+
+    );
+
+}
+
+/* =====================================================
+   AIM PREVIEW
+===================================================== */
+
+function drawAimPreview() {
+
+    if (
+        !player ||
+        !player.alive
+    )
+        return;
+
+    const start =
+        worldToScreen(
+
+            player.x,
+
+            player.y
+
+        );
+
+    const end =
+        worldToScreen(
+
+            player.x +
+            player.aimX *
+            CONFIG.BULLET_RANGE,
+
+            player.y +
+            player.aimY *
+            CONFIG.BULLET_RANGE
+
+        );
+
+    ctx.save();
+
+    /*
+       Широкая зона выстрела.
+    */
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+        start.x,
+        start.y
+    );
+
+    ctx.lineTo(
+        end.x,
+        end.y
+    );
+
+    ctx.lineWidth =
+        CONFIG.BULLET_RADIUS *
+        20;
+
+    ctx.lineCap =
+        "round";
+
+    ctx.strokeStyle =
+        player.color;
+
+    ctx.globalAlpha =
+        .12;
+
+    ctx.stroke();
+
+    /*
+       Центральная линия.
+    */
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+        start.x,
+        start.y
+    );
+
+    ctx.lineTo(
+        end.x,
+        end.y
+    );
+
+    ctx.lineWidth = 2;
+
+    ctx.strokeStyle =
+        "white";
+
+    ctx.globalAlpha =
+        .65;
+
+    ctx.stroke();
+
+    /*
+       Конец дальности.
+    */
+
+    ctx.beginPath();
+
+    ctx.arc(
+
+        end.x,
+
+        end.y,
+
+        6,
+
+        0,
+
+        Math.PI *
+        2
+
+    );
+
+    ctx.fillStyle =
+        "white";
+
+    ctx.globalAlpha =
+        .8;
+
+    ctx.fill();
+
+    ctx.restore();
+
+}
+
+/* =====================================================
+   DRAW BULLETS
+===================================================== */
+
+function drawBullets() {
+
+    for (
+        const b
+        of bullets
+    ) {
+
+        const s =
+            worldToScreen(
+
+                b.x,
+
+                b.y
+
+            );
+
+        /*
+           Широкая область.
+        */
+
+        ctx.beginPath();
+
+        ctx.arc(
+
+            s.x,
+
+            s.y,
+
+            b.radius,
+
+            0,
+
+            Math.PI *
+            2
+
+        );
+
+        ctx.fillStyle =
+            b.color ||
+            "#fff";
+
+        ctx.globalAlpha =
+            .22;
+
+        ctx.fill();
+
+        ctx.globalAlpha =
+            1;
+
+        /*
+           Центр.
+        */
+
+        ctx.beginPath();
+
+        ctx.arc(
+
+            s.x,
+
+            s.y,
+
+            8,
+
+            0,
+
+            Math.PI *
+            2
+
+        );
+
+        ctx.fillStyle =
+            b.color ||
+            "#fff";
+
+        ctx.fill();
+
+    }
+
+}
+
+/* =====================================================
+   DRAW PLAYER
+===================================================== */
+
+function drawPlayer(
+    p
+) {
+
+    if (
+        !p.alive
+    )
+        return;
+
+    const s =
+        worldToScreen(
+
+            p.x,
+
+            p.y
+
+        );
+
+    /*
+       Направление прицела.
+    */
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+
+        s.x,
+
+        s.y
+
+    );
+
+    ctx.lineTo(
+
+        s.x +
+        p.aimX *
+        38,
+
+        s.y +
+        p.aimY *
+        38
+
+    );
+
+    ctx.strokeStyle =
+        p.color;
+
+    ctx.lineWidth = 5;
+
+    ctx.stroke();
+
+    /*
+       Тень.
+    */
+
+    ctx.fillStyle =
+        "rgba(0,0,0,.35)";
+
+    ctx.fillRect(
+
+        s.x -
+        CONFIG.PLAYER_SIZE /
+        2 +
+        3,
+
+        s.y -
+        CONFIG.PLAYER_SIZE /
+        2 +
+        4,
+
+        CONFIG.PLAYER_SIZE,
+
+        CONFIG.PLAYER_SIZE
+
+    );
+
+    /*
+       Куб.
+    */
+
+    ctx.fillStyle =
+        p.color;
+
+    ctx.fillRect(
+
+        s.x -
+        CONFIG.PLAYER_SIZE /
+        2,
+
+        s.y -
+        CONFIG.PLAYER_SIZE /
+        2,
+
+        CONFIG.PLAYER_SIZE,
+
+        CONFIG.PLAYER_SIZE
+
+    );
+
+    /*
+       Обводка.
+    */
+
+    ctx.strokeStyle =
+        "white";
+
+    ctx.lineWidth =
+        p.id ===
+        player?.id
+            ? 3
+            : 1;
+
+    ctx.strokeRect(
+
+        s.x -
+        CONFIG.PLAYER_SIZE /
+        2,
+
+        s.y -
+        CONFIG.PLAYER_SIZE /
+        2,
+
+        CONFIG.PLAYER_SIZE,
+
+        CONFIG.PLAYER_SIZE
+
+    );
+
+    /*
+       HP BAR.
+    */
+
+    const barWidth =
+        46;
+
+    const hpPercent =
+        Math.max(
+
+            0,
+
+            p.hp /
+            p.maxHp
+
+        );
+
+    ctx.fillStyle =
+        "rgba(0,0,0,.7)";
+
+    ctx.fillRect(
+
+        s.x -
+        barWidth /
+        2,
+
+        s.y -
+        CONFIG.PLAYER_SIZE /
+        2 -
+        11,
+
+        barWidth,
+
+        5
+
+    );
+
+    ctx.fillStyle =
+        "#39d353";
+
+    ctx.fillRect(
+
+        s.x -
+        barWidth /
+        2,
+
+        s.y -
+        CONFIG.PLAYER_SIZE /
+        2 -
+        11,
+
+        barWidth *
+        hpPercent,
+
+        5
+
+    );
+
+    /*
+       Имя.
+    */
+
+    ctx.font =
+        "11px Arial";
+
+    ctx.textAlign =
+        "center";
+
+    ctx.fillStyle =
+        "white";
+
+    ctx.fillText(
+
+        p.name,
+
+        s.x,
+
+        s.y +
+        CONFIG.PLAYER_SIZE /
+        2 +
+        15
+
+    );
+
+}
+
+/* =====================================================
+   MINIMAP
+===================================================== */
+
+function drawMinimap() {
+
+    const width =
+        minimap.clientWidth;
+
+    const height =
+        minimap.clientHeight;
+
+    miniCtx.clearRect(
+
+        0,
+
+        0,
+
+        width,
+
+        height
+
+    );
+
+    miniCtx.fillStyle =
+        "#191c21";
+
+    miniCtx.fillRect(
+
+        0,
+
+        0,
+
+        width,
+
+        height
+
+    );
+
+    const scaleX =
+        width /
+        CONFIG.MAP_WIDTH;
+
+    const scaleY =
+        height /
+        CONFIG.MAP_HEIGHT;
+
+    for (
+        let gy = 0;
+        gy < ROWS;
+        gy++
+    ) {
+
+        for (
+            let gx = 0;
+            gx < COLS;
+            gx++
+        ) {
+
+            const owner =
+                paintGrid[
+                    gy
+                ]?.[
+                    gx
+                ];
+
+            if (!owner)
+                continue;
+
+            const p =
+                players.get(
+                    owner
+                );
+
+            miniCtx.fillStyle =
+                p
+                    ? p.color
+                    : "#777";
+
+            miniCtx.globalAlpha =
+                .6;
+
+            miniCtx.fillRect(
+
+                gx *
+                CONFIG.CELL_SIZE *
+                scaleX,
+
+                gy *
+                CONFIG.CELL_SIZE *
+                scaleY,
+
+                CONFIG.CELL_SIZE *
+                scaleX +
+                1,
+
+                CONFIG.CELL_SIZE *
+                scaleY +
+                1
+
+            );
+
+        }
+
+    }
+
+    miniCtx.globalAlpha =
+        1;
+
+    for (
+        const p
+        of players.values()
+    ) {
+
+        if (
+            !p.alive
+        )
+            continue;
+
+        miniCtx.fillStyle =
+            p.color;
+
+        miniCtx.beginPath();
+
+        miniCtx.arc(
+
+            p.x *
+            scaleX,
+
+            p.y *
+            scaleY,
+
+            p.id ===
+            player?.id
+                ? 4
+                : 3,
+
+            0,
+
+            Math.PI *
+            2
+
+        );
+
+        miniCtx.fill();
+
+    }
+
+}
+
+/* =====================================================
+   LEADERBOARD
+===================================================== */
+
+function updateLeaderboard() {
+
+    const rows =
+        document.getElementById(
+            "leaderRows"
+        );
+
+    const list =
+        Array.from(
+            players.values()
+        );
+
+    for (
+        const p
+        of list
+    ) {
+
+        p.territory =
+            calculateTerritory(
+                p.id
+            );
+
+    }
+
+    list.sort(
+
+        (a,b) =>
+            b.territory -
+            a.territory
+
+    );
+
+    rows.innerHTML =
+        "";
+
+    list
+        .slice(
+            0,
+            10
+        )
+        .forEach(
+
+            (p,index) => {
+
+                const row =
+                    document.createElement(
+                        "div"
+                    );
+
+                row.className =
+                    "leaderRow";
+
+                const left =
+                    document.createElement(
+                        "span"
+                    );
+
+                left.textContent =
+                    `${index + 1}. ${p.name}`;
+
+                left.style.color =
+                    p.color;
+
+                const right =
+                    document.createElement(
+                        "span"
+                    );
+
+                right.textContent =
+                    p.territory.toFixed(
+                        1
+                    ) +
+                    "%";
+
+                row.appendChild(
+                    left
+                );
+
+                row.appendChild(
+                    right
+                );
+
+                rows.appendChild(
+                    row
+                );
+
+            }
+
+        );
+
+    if (player) {
+
+        document
+            .getElementById(
+                "territoryValue"
+            )
+            .textContent =
+            player.territory.toFixed(
+                1
+            ) +
+            "%";
+
+    }
+
+}
+
+/* =====================================================
+   HUD UPDATE
+===================================================== */
+
+function updateHUD() {
+
+    if (!player)
+        return;
+
+    const hp =
+        Math.ceil(
+
+            Math.max(
+
+                0,
+
+                player.hp
+
+            )
+
+        );
+
+    document
+        .getElementById(
+            "hpText"
+        )
+        .textContent =
+
+        `HP: ${hp} / ${player.maxHp}`;
+
+    document
+        .getElementById(
+            "hpFill"
+        )
+        .style.width =
+
+        `${Math.max(
+
+            0,
+
+            player.hp /
+            player.maxHp *
+            100
+
+        )}%`;
+
+}
+
+/* =====================================================
+   UPDATE
+===================================================== */
+
+function update(
+    dt
+) {
+
+    if (
+        !gameRunning
+    )
+        return;
+
+    updatePlayer(
+        dt
+    );
+
+    updateBots(
+        dt
+    );
+
+    updateShooting();
+
+    updateBullets(
+        dt
+    );
+
+    updateRespawns(
+        dt
+    );
+
+    updateCamera();
+
+    updateHUD();
+
+    updateLeaderboard();
+
+}
+
+/* =====================================================
+   RENDER
+===================================================== */
+
+function render() {
+
+    drawMap();
+
+    /*
+       Показываем направление
+       выстрела.
+    */
+
+    drawAimPreview();
+
+    drawBullets();
+
+    for (
+        const p
+        of players.values()
+    ) {
+
+        drawPlayer(
+            p
+        );
+
+    }
+
+    drawMinimap();
+
+}
+
+/* =====================================================
+   GAME LOOP
+===================================================== */
+
+function gameLoop(
+    time
+) {
+
+    const dt =
+        Math.min(
+
+            .033,
+
+            (
+                time -
+                lastTime
+            ) /
+            1000
+
+        );
+
+    lastTime =
+        time;
+
+    update(
+        dt
+    );
+
+    render();
+
+    requestAnimationFrame(
+        gameLoop
+    );
+
+}
+
+requestAnimationFrame(
+    gameLoop
+);
+
+/* =====================================================
+   MOBILE
+===================================================== */
+
+document.addEventListener(
+
+    "touchmove",
+
+    event => {
+
+        if (
+            gameRunning
+        ) {
+
+            event.preventDefault();
+
+        }
+
+    },
+
+    {
+        passive: false
+    }
+
+);
+
+/* =====================================================
+   DEBUG
+===================================================== */
+
+window.CubePaint = {
+
+    players,
+
+    getPlayer() {
+
+        return player;
+
+    },
+
+    getPaintGrid() {
+
+        return paintGrid;
+
+    },
+
+    shoot() {
+
+        shoot(
+            player
+        );
+
+    },
+
+    paint(
+        x,
+        y,
+        radius
+    ) {
+
+        if (!player)
+            return;
+
+        paintCircle(
+
+            x,
+
+            y,
+
+            radius,
+
+            player.id
+
+        );
+
+    }
+
+};
+
+</script>
+
+</body>
+</html>
